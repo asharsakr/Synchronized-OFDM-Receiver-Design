@@ -3,6 +3,7 @@ function [bits, out] = fxReceiver(r, p)
 % The CFO correction (NCO) and the back end are still floating point.
 W = 10;  Wp = 12;  K = 12;  Wa = 16;
 bits = [];
+r = agc(r, p);                          % level control before detection
 x = fxQuant(r(:), W, W-3);
 [found, dSTF] = fxDetect(x, p, W, Wp);
 out = struct('found', found);
