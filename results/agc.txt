@@ -1,0 +1,32 @@
+Level   outPower  settled(samples)  changes after STF
+  0.01      0.99           71                  0   PASS
+   0.1      0.98           65                  0   PASS
+     1      1.00           65                  0   PASS
+    10      1.00           65                  0   PASS
+   100      1.00           65                  0   PASS
+
+Step test output power (skip 100 samples after each step): 0.84 0.94 1.12
+PASS  zero input: output zero, gain finite (max 200)
+
+BER of fxReceiver at 12 dB, 10 packets per level (lost packet = half its bits)
+ level    no AGC   with AGC  lost(no/with)
+  0.03  0.00e+00  0.00e+00      0/0
+   0.1  0.00e+00  0.00e+00      0/0
+   0.3  0.00e+00  0.00e+00      0/0
+     1  0.00e+00  0.00e+00      0/0
+     3  0.00e+00  0.00e+00      0/0
+    10  0.00e+00  0.00e+00      0/0
+
+Detection missed/misplaced (%), level 1
+  SNR     no AGC      with AGC
+    3   10.6/ 16.2   11.4/ 20.0
+    5    0.0/  0.0    0.0/  0.0
+   10    0.0/  0.0    0.0/  0.0
+False alarms after AGC in 2000 noise records: 0
+
+Packets with a gain change after the STF (%)
+  win  band    5 dB   25 dB
+   16     2   100.0   100.0
+   32     2    47.0    21.0
+   64     2     1.0     0.0
+   64     4    21.0     0.0

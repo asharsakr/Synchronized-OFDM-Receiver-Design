@@ -1,0 +1,22 @@
+PASS  CFO      0.0 kHz: estimate      0.0 kHz, residual 0.0 Hz
+PASS  CFO    100.0 kHz: estimate    100.0 kHz, residual 0.0 Hz
+PASS  CFO   -100.0 kHz: estimate   -100.0 kHz, residual 0.0 Hz
+PASS  CFO    600.0 kHz: estimate    600.0 kHz, residual -0.0 Hz
+PASS  CFO   -600.0 kHz: estimate   -600.0 kHz, residual -0.0 Hz
+PASS  CFO    700.0 kHz (out of range): wraps to   -550.0 kHz
+PASS  CFO   -700.0 kHz (out of range): wraps to    550.0 kHz
+
+RMS error in kHz, CFO = 232 kHz
+  SNR   len32   len64   len96
+    0   37.14   22.97   17.45
+    5   16.15    9.42    6.35
+   10    7.99    4.31    2.93
+   15    4.39    2.17    1.44
+   20    2.30    1.20    0.79
+
+With detected start, CFO uniform in +/-232 kHz
+  SNR  detected  maxResidual(kHz)
+    5       500         21.9   PASS
+   10       500         11.0   PASS
+   15       500          5.2   PASS
+   20       500          3.2   PASS

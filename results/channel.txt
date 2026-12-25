@@ -1,0 +1,8 @@
+PASS  ideal: output equals input
+PASS  delay: packet starts at sample 138
+PASS  CFO: set 100000 Hz, measured 100000.0 Hz
+PASS  CFO: set -100000 Hz, measured -100000.0 Hz
+PASS  SNR: set 0 dB, measured -0.01 dB
+PASS  SNR: set 10 dB, measured 9.96 dB
+PASS  SNR: set 20 dB, measured 19.95 dB
+PASS  multipath: impulse returns the taps

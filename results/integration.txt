@@ -1,0 +1,9 @@
+PASS  test 1: delay    0, CFO      0 kHz: LTF  193 (true  193), CFO error -0.0 Hz, bit errors 0/4776
+PASS  test 3: delay  137, CFO      0 kHz: LTF  330 (true  330), CFO error 0.0 Hz, bit errors 0/4776
+PASS  test 3: delay  912, CFO      0 kHz: LTF 1105 (true 1105), CFO error 0.0 Hz, bit errors 0/4776
+PASS  test 4: delay    0, CFO    200 kHz: LTF  193 (true  193), CFO error 0.0 Hz, bit errors 0/4776
+PASS  test 4: delay    0, CFO   -200 kHz: LTF  193 (true  193), CFO error 0.0 Hz, bit errors 0/4776
+PASS  test 5: delay  421, CFO    232 kHz: LTF  614 (true  614), CFO error 0.0 Hz, bit errors 0/4776
+PASS  test 5: delay  421, CFO   -232 kHz: LTF  614 (true  614), CFO error 0.0 Hz, bit errors 0/4776
+PASS  test 7: delay  300, CFO    600 kHz: LTF  493 (true  493), CFO error 0.0 Hz, bit errors 0/4776
+PASS  test 7: delay  300, CFO   -600 kHz: LTF  493 (true  493), CFO error 0.0 Hz, bit errors 0/4776

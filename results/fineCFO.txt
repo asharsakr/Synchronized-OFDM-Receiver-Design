@@ -1,0 +1,22 @@
+PASS  residual     0.0 kHz: estimate     0.0 kHz, left 0.0 Hz
+PASS  residual     5.0 kHz: estimate     5.0 kHz, left 0.0 Hz
+PASS  residual    -5.0 kHz: estimate    -5.0 kHz, left -0.0 Hz
+PASS  residual    50.0 kHz: estimate    50.0 kHz, left 0.0 Hz
+PASS  residual   -50.0 kHz: estimate   -50.0 kHz, left -0.0 Hz
+PASS  residual   150.0 kHz: estimate   150.0 kHz, left 0.0 Hz
+PASS  residual  -150.0 kHz: estimate  -150.0 kHz, left 0.0 Hz
+
+RMS error, residual CFO = 20 kHz
+  SNR   kHz
+    0   7.87
+    5   3.84
+   10   1.92
+   15   1.11
+   20   0.64
+
+Coarse + fine, CFO uniform in +/-232 kHz (kHz)
+  SNR  runs  timingOK  rmsCoarse  rmsBoth
+    5   500       500       6.40     3.79
+   10   500       500       2.91     2.00
+   15   500       500       1.46     1.03
+   20   500       500       0.87     0.62
