@@ -5,14 +5,15 @@ params.m            shared settings (do not edit without telling your teammate)
 tx/                 transmitter and its stages
 rx/                 ltfTiming, cpTiming, estimateChannel, recoverData, backEnd, viterbiDecode, deinterleaveBits
 channel/tempChannel.m   TEMPORARY test channel; Student A's channel.m replaces it
-fixed/              quantize.m (fixed-point emulation), ltfTimingFixed.m, cpTimingFixed.m
-tests/              test_transmitter.m (Annex G checks), test_back_end.m (block tests), test_fixed_ltf.m, test_fixed_cp.m
+fixed/              quantize.m (fixed-point emulation), fixed LTF/CP timing, channel estimation, and data recovery
+tests/              test_transmitter.m (Annex G checks), test_back_end.m (block tests), and fixed-point block tests
 scripts/            berSweep.m, run_ber.m, berUpperBound.m, make_plots.m, signal_ranges.m, sweep_ltf_fixed.m, sweep_cp_fixed.m
 results/            output of run_ber
 
 ## Run
 From MATLAB with this folder as the current folder:
     cd tests; test_transmitter; test_back_end     % every line should say PASS
+    test_fixed_ltf; test_fixed_cp; test_fixed_backend
     cd ../scripts; run_ber                        % BER curves, takes a few minutes
 
 ## Interfaces (they differ slightly from the first draft)
