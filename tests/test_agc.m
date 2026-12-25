@@ -43,7 +43,7 @@ for a = A
         r = a * channel(transmitter(tb, p), p, c);
         in = {r, agc(r, p)};
         for k = 1:2
-            [bits, out] = fxReceiver(in{k}, p);
+            [bits, out] = fxReceiver(in{k}, p, false);   % AGC is applied above, or not at all
             if ~out.found, lost(k) = lost(k)+1; errs(k) = errs(k) + nBits/2;
             else, errs(k) = errs(k) + sum(bits(:) ~= tb); end
         end
