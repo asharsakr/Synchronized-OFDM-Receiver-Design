@@ -5,9 +5,9 @@ params.m            shared settings (do not edit without telling your teammate)
 tx/                 transmitter and its stages
 rx/                 ltfTiming, cpTiming, estimateChannel, recoverData, backEnd, viterbiDecode, deinterleaveBits
 channel/tempChannel.m   TEMPORARY test channel; Student A's channel.m replaces it
-fixed/              quantize.m (fixed-point emulation), ltfTimingFixed.m
-tests/              test_transmitter.m (Annex G checks), test_back_end.m (block tests), test_fixed_ltf.m
-scripts/            berSweep.m, run_ber.m, berUpperBound.m, make_plots.m, signal_ranges.m, sweep_ltf_fixed.m
+fixed/              quantize.m (fixed-point emulation), ltfTimingFixed.m, cpTimingFixed.m
+tests/              test_transmitter.m (Annex G checks), test_back_end.m (block tests), test_fixed_ltf.m, test_fixed_cp.m
+scripts/            berSweep.m, run_ber.m, berUpperBound.m, make_plots.m, signal_ranges.m, sweep_ltf_fixed.m, sweep_cp_fixed.m
 results/            output of run_ber
 
 ## Run
