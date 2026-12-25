@@ -46,6 +46,12 @@ res.floatBitErrors = zeros(1, numel(snrs));
 res.floatBitsSent = zeros(1, numel(snrs));
 res.floatEvm = zeros(1, numel(snrs));
 res.config = cell(numel(widths), 1);
+stageNames = {'input','channel','fft','dataEqualizer','pilotEqualizer', ...
+              'pilotCorrection','softMetrics'};
+res.recoveryOverflowStages = struct();
+for si = 1:numel(stageNames)
+    res.recoveryOverflowStages.(stageNames{si}) = zeros(numel(widths), numel(snrs));
+end
 
 signals = cell(numel(snrs), nPackets);
 packetBits = cell(numel(snrs), nPackets);
@@ -90,6 +96,8 @@ for wi = 1:numel(widths)
         err = 0;  sent = 0;  evmSq = 0;  symCount = 0;
         mse = 0;  channelOvf = 0;  recoveryOvf = 0;
         zeroBins = 0;  zeroBinPackets = 0;  minMag = 0;
+        stageOvf = struct();
+        for sj = 1:numel(stageNames), stageOvf.(stageNames{sj}) = 0; end
         for t = 1:nPackets
             r = signals{si,t};
             info = packetInfo{si,t};
@@ -102,6 +110,10 @@ for wi = 1:numel(widths)
             mse = mse + mean(abs(H(used) - Hexpected).^2);
             channelOvf = channelOvf + hi.nOvf;
             recoveryOvf = recoveryOvf + di.nOvf;
+            for sj = 1:numel(stageNames)
+                name = stageNames{sj};
+                stageOvf.(name) = stageOvf.(name) + di.nOvfStages.(name);
+            end
             zeroBins = zeroBins + di.zeroDataBins;
             zeroBinPackets = zeroBinPackets + (di.zeroDataBins > 0);
             minMag = minMag + min(abs(H(used)));
@@ -117,6 +129,12 @@ for wi = 1:numel(widths)
         res.zeroDataBins(wi,si) = zeroBins;
         res.zeroDataBinPackets(wi,si) = zeroBinPackets;
         res.minChannelMagnitude(wi,si) = minMag / nPackets;
+        for sj = 1:numel(stageNames)
+            name = stageNames{sj};
+            stageMatrix = res.recoveryOverflowStages.(name);
+            stageMatrix(wi,si) = stageOvf.(name);
+            res.recoveryOverflowStages.(name) = stageMatrix;
+        end
         fprintf(['W=%2d, SNR=%2d dB: BER %.3e (%d/%d errors/bits, float %.3e), ' ...
                  'EVM %.3e (float %.3e), H-MSE %.3e, min|H| %.3e, ' ...
                  'zero-bin packets %d/%d, overflows channel/recovery %d/%d\n'], ...
@@ -124,6 +142,69 @@ for wi = 1:numel(widths)
             res.evm(wi,si), res.floatEvm(si), res.channelMse(wi,si), ...
             res.minChannelMagnitude(wi,si), zeroBinPackets, nPackets, ...
             channelOvf, recoveryOvf);
+        fprintf(['  Recovery overflow stages: input %d, H %d, FFT %d, data EQ %d, ' ...
+                 'pilot EQ %d, pilot correction %d, soft metrics %d\n'], ...
+            stageOvf.input, stageOvf.channel, stageOvf.fft, ...
+            stageOvf.dataEqualizer, stageOvf.pilotEqualizer, ...
+            stageOvf.pilotCorrection, stageOvf.softMetrics);
+    end
+end
+
+splitWordLength = 12;
+baseCfg = res.config{find(widths == splitWordLength, 1)};
+eqIntegerBits = 3:5;
+res.eqSplit.wordLength = splitWordLength;
+res.eqSplit.eqIntegerBits = eqIntegerBits;
+res.eqSplit.eqFractionBits = splitWordLength - 1 - eqIntegerBits;
+res.eqSplit.ber = zeros(numel(eqIntegerBits), numel(snrs));
+res.eqSplit.bitErrors = zeros(numel(eqIntegerBits), numel(snrs));
+res.eqSplit.bitsSent = zeros(numel(eqIntegerBits), numel(snrs));
+res.eqSplit.evm = zeros(numel(eqIntegerBits), numel(snrs));
+res.eqSplit.recoveryOverflows = zeros(numel(eqIntegerBits), numel(snrs));
+res.eqSplit.overflowStages = struct();
+for sj = 1:numel(stageNames)
+    res.eqSplit.overflowStages.(stageNames{sj}) = ...
+        zeros(numel(eqIntegerBits), numel(snrs));
+end
+for ei = 1:numel(eqIntegerBits)
+    cfg = baseCfg;
+    cfg.eqI = eqIntegerBits(ei);
+    cfg.eqF = res.eqSplit.eqFractionBits(ei);
+    for si = 1:numel(snrs)
+        err = 0;  sent = 0;  evmSq = 0;  symCount = 0;  recoveryOvf = 0;
+        stageOvf = struct();
+        for sj = 1:numel(stageNames), stageOvf.(stageNames{sj}) = 0; end
+        for t = 1:nPackets
+            r = signals{si,t};
+            info = packetInfo{si,t};
+            H = estimateChannelFixed(r, dLTFs(si,t), p, shift, cfg);
+            [decoded, di] = recoverDataFixed(r, dSyms{si,t}, H, p, struct(), cfg);
+            err = err + sum(decoded ~= packetBits{si,t});
+            sent = sent + numel(packetBits{si,t});
+            evmSq = evmSq + sum(abs(di.eq(:) - info.dataSymbols(:)).^2);
+            symCount = symCount + numel(di.eq);
+            recoveryOvf = recoveryOvf + di.nOvf;
+            for sj = 1:numel(stageNames)
+                name = stageNames{sj};
+                stageOvf.(name) = stageOvf.(name) + di.nOvfStages.(name);
+            end
+        end
+        res.eqSplit.bitErrors(ei,si) = err;
+        res.eqSplit.bitsSent(ei,si) = sent;
+        res.eqSplit.ber(ei,si) = err / sent;
+        res.eqSplit.evm(ei,si) = sqrt(evmSq / symCount);
+        res.eqSplit.recoveryOverflows(ei,si) = recoveryOvf;
+        for sj = 1:numel(stageNames)
+            name = stageNames{sj};
+            stageMatrix = res.eqSplit.overflowStages.(name);
+            stageMatrix(ei,si) = stageOvf.(name);
+            res.eqSplit.overflowStages.(name) = stageMatrix;
+        end
+        fprintf(['EQ range, 12-bit: I=%d F=%d, SNR=%2d dB: BER %.3e, ' ...
+                 'recovery overflows %d (data EQ %d, pilot EQ %d, phase %d)\n'], ...
+            cfg.eqI, cfg.eqF, snrs(si), res.eqSplit.ber(ei,si), ...
+            recoveryOvf, stageOvf.dataEqualizer, stageOvf.pilotEqualizer, ...
+            stageOvf.pilotCorrection);
     end
 end
 

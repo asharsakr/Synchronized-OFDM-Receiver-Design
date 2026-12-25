@@ -45,6 +45,13 @@ smallCfg = struct('inF',8,'fftF',8,'hF',8,'eqF',8,'llrF',6);
 [~, ds] = recoverDataFixed(r, txInfo.fftStarts + 20, Hsmall, p, struct(), smallCfg);
 check('small nonzero channel division saturates and reports overflow', ...
       ds.nOvf > 0 && all(isfinite(ds.eq(:))));
+stageNames = fieldnames(ds.nOvfStages);
+stageOverflowTotal = 0;
+for k = 1:numel(stageNames)
+    stageOverflowTotal = stageOverflowTotal + ds.nOvfStages.(stageNames{k});
+end
+check('recovery overflow stage counts sum to the total', ...
+      stageOverflowTotal == ds.nOvf);
 
 [~, dzf] = recoverDataFixed(r, txInfo.fftStarts + 20, Hf, p, struct(), ideal);
 [~, dmmse] = recoverDataFixed(r, txInfo.fftStarts + 20, Hf, p, ...

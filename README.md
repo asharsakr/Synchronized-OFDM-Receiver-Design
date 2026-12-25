@@ -8,12 +8,13 @@ channel/tempChannel.m   TEMPORARY test channel; Student A's channel.m replaces i
 fixed/              quantize.m, fixed-point NCO, LTF/CP timing, channel estimation, and data recovery
 tests/              transmitter, back-end, and fixed-point block tests
 scripts/            BER scripts/plots and fixed-point timing/backend sweeps
-results/            output of run_ber
+results/            BER plots/data, fixed-point sweep results, and Student B report
 
 ## Run
 From MATLAB with this folder as the current folder:
     cd tests; test_transmitter; test_back_end     % every line should say PASS
     test_fixed_ltf; test_fixed_cp; test_fixed_nco; test_fixed_backend
+    test_integration                              % full receiver; includes noisy tests 2 and 6
     cd ../scripts; run_ber                        % BER curves, takes a few minutes
     sweep_backend_fixed(20)                        % backend word lengths 8..16
 

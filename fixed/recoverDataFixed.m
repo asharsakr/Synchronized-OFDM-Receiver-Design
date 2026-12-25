@@ -8,7 +8,7 @@ if ~isfield(opts,'method'), opts.method = 'zf'; end
 if ~isfield(opts,'pilots'), opts.pilots = true; end
 if ~isfield(opts,'noiseVar'), opts.noiseVar = 0; end
 d = struct('inI',3,'inF',8,'fftI',4,'fftF',8,'hI',3,'hF',8, ...
-           'eqI',3,'eqF',8,'llrI',4,'llrF',8, ...
+           'eqI',5,'eqF',6,'llrI',4,'llrF',8, ...
            'rnd','nearest','ovf','saturate');
 f = fieldnames(d);
 for k = 1:numel(f)
@@ -27,8 +27,11 @@ nd = numel(p.dataSc);
 binD = p.toBin(p.dataSc);
 binP = p.toBin(p.pilotSc);
 [rq, nOvf] = quantize(r, cfg.inI, cfg.inF, cfg.rnd, cfg.ovf);
+ovfStages = struct('input',nOvf,'channel',0,'fft',0,'dataEqualizer',0, ...
+                   'pilotEqualizer',0,'pilotCorrection',0,'softMetrics',0);
 [Hq, n] = quantize(H(:), cfg.hI, cfg.hF, cfg.rnd, cfg.ovf);
 nOvf = nOvf + n;
+ovfStages.channel = n;
 Hd = Hq(binD);
 Hp = Hq(binP);
 llr = zeros(p.Ncbps, p.numSymbols);
@@ -42,6 +45,7 @@ for m = 1:p.numSymbols
     Y = fft(rp(dSym(m) + (0:p.Nfft-1))) / p.scale;
     [Y, n] = quantize(Y, cfg.fftI, cfg.fftF, cfg.rnd, cfg.ovf);
     nOvf = nOvf + n;
+    ovfStages.fft = ovfStages.fft + n;
 
     switch opts.method
         case 'zf'
@@ -64,12 +68,14 @@ for m = 1:p.numSymbols
     Xd(validD) = numD(validD) ./ denD(validD);
     [Xd, n] = quantize(Xd, cfg.eqI, cfg.eqF, cfg.rnd, cfg.ovf);
     nOvf = nOvf + n;
+    ovfStages.dataEqualizer = ovfStages.dataEqualizer + n;
 
     Xp = zeros(numel(binP),1);
     validP = abs(denP) > 0;
     Xp(validP) = numP(validP) ./ denP(validP);
     [Xp, n] = quantize(Xp, cfg.eqI, cfg.eqF, cfg.rnd, cfg.ovf);
     nOvf = nOvf + n;
+    ovfStages.pilotEqualizer = ovfStages.pilotEqualizer + n;
 
     if opts.pilots
         z = Xp .* (p.pilotVal(:) * p.pilotPolarity(m+1));
@@ -80,6 +86,7 @@ for m = 1:p.numSymbols
         Xd = Xd * exp(-1j*phase(m));
         [Xd, n] = quantize(Xd, cfg.eqI, cfg.eqF, cfg.rnd, cfg.ovf);
         nOvf = nOvf + n;
+        ovfStages.pilotCorrection = ovfStages.pilotCorrection + n;
     end
     eq(:,m) = Xd;
 
@@ -89,6 +96,7 @@ for m = 1:p.numSymbols
     soft = deinterleaveBits(reshape([li.'; lq.'], [], 1), p.Ncbps, p.Nbpsc);
     [llr(:,m), n] = quantize(soft, cfg.llrI, cfg.llrF, cfg.rnd, cfg.ovf);
     nOvf = nOvf + n;
+    ovfStages.softMetrics = ovfStages.softMetrics + n;
 end
 
 dec = viterbiDecode(llr(:));
@@ -97,5 +105,6 @@ bits = dec(p.serviceBits + (1:8*p.psduBytes));
 diag.eq = eq;
 diag.pilotPhase = phase;
 diag.nOvf = nOvf;
+diag.nOvfStages = ovfStages;
 diag.zeroDataBins = zeroDataBins;
 end
