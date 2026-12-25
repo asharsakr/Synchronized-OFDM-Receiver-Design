@@ -13,7 +13,7 @@ Htrue = fft(taps(:), p.Nfft);
 
 ideal = struct('inF',32,'fftF',32,'hF',32,'eqF',32,'llrF',24, ...
                'noiseF',24,'fftI',8,'hI',4,'eqI',4,'llrI',8);
-r = tempChannel(tx, p, struct('delay',20,'taps',taps));
+r = channel(tx, p, struct('delay',20,'taps',taps));
 dLTF = 20 + txInfo.ltfStart;
 [Hf, nv, hi] = estimateChannelFixed(r, dLTF, p, 0, ideal);
 check('ideal fixed estimator matches the tap-response on used bins', ...

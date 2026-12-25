@@ -67,7 +67,7 @@ for si = 1:numel(snrs)
         dly = randi([0 300]);
         dLTFs(si,t) = dly + info.ltfStart;
         dSyms{si,t} = info.fftStarts + dly + shift;
-        signals{si,t} = tempChannel(tx, p, ...
+        signals{si,t} = channel(tx, p, ...
             struct('delay',dly,'taps',taps,'snrDb',snrs(si)));
 
         [Hf, ~] = estimateChannel(signals{si,t}, dLTFs(si,t), p, shift);

@@ -22,7 +22,7 @@ fprintf('\n== ltfTimingFixed ==\n');
 ideal = struct('inF',40,'refF',40,'accF',40,'accI',10,'metric','abs');
 ok = true;  ok2 = true;  ok3 = true;  ovfTotal = 0;
 for dly = [0 7 100 299]
-    r = tempChannel(tx, p, struct('delay', dly));  r = r(1:800);
+    r = channel(tx, p, struct('delay', dly));  r = r(1:800);
     d0 = ltfTiming(r, p);
     [d1, i1] = ltfTimingFixed(r, p, ideal);
     [d2, i2] = ltfTimingFixed(r, p);
@@ -38,7 +38,7 @@ for s = snrs
     wf = 0;  wx = 0;
     for t = 1:200
         dly = randi([0 300]);
-        r = tempChannel(tx, p, struct('delay', dly, 'snrDb', s));  r = r(1:800);
+        r = channel(tx, p, struct('delay', dly, 'snrDb', s));  r = r(1:800);
         truth = dly + info.ltfStart;
         wf = wf + (ltfTiming(r, p) ~= truth);
         wx = wx + (ltfTimingFixed(r, p) ~= truth);
@@ -49,7 +49,7 @@ end
 check('baseline fixed point is within 2 errors of floating point at 0, 5, 10 dB', okN);
 
 fprintf('      Overflow: accumulator with 4 integer bits (range +/-16, peak is about 65):\n');
-r = tempChannel(tx, p, struct('delay', 80));  r = r(1:800);
+r = channel(tx, p, struct('delay', 80));  r = r(1:800);
 [ds, is] = ltfTimingFixed(r, p, struct('accI', 4, 'ovf', 'saturate'));
 [dw, iw] = ltfTimingFixed(r, p, struct('accI', 4, 'ovf', 'wrap'));
 fprintf('      saturate: dLTF %d (truth %d), %d overflows;  wrap: dLTF %d, %d overflows\n', ds, 80 + info.ltfStart, is.nOvf, dw, iw.nOvf);

@@ -1,4 +1,4 @@
-% BER versus SNR for the back end: AWGN, and a 5-tap multipath channel (zero-forcing vs MMSE).
+% BER versus SNR for the complete receiver: AWGN, and a 5-tap multipath channel (zero-forcing vs MMSE).
 % Raise cfg.maxPackets for smoother curves (each packet carries 4776 bits and takes about 0.5 s).
 here = fileparts(mfilename('fullpath'));
 addpath(here);

@@ -1,5 +1,5 @@
 function test_back_end()
-% Unit tests for Student B's receiver blocks, using tempChannel as the test channel.
+% Unit tests for Student B's receiver blocks, using channel.m as the test channel.
 % Each block is tested alone with known ground truth before the blocks are chained.
 here = fileparts(mfilename('fullpath'));
 root = fullfile(here, '..');
@@ -23,18 +23,18 @@ check('deinterleaver inverts the interleaver (QPSK)', isequal(deinterleaveBits(i
 
 fprintf('\n== LTF timing (ltfTiming) ==\n');
 for dly = [0 7 100 333]
-    r = tempChannel(tx, p, struct('delay', dly));
+    r = channel(tx, p, struct('delay', dly));
     d = ltfTiming(r, p);
     check(sprintf('noise-free, delay %3d: dLTF = %d (expected %d)', dly, d, dly+info.ltfStart), d == dly + info.ltfStart);
 end
-r = tempChannel(tx, p, struct('delay', 50, 'taps', taps5));
+r = channel(tx, p, struct('delay', 50, 'taps', taps5));
 check('noise-free, 5-tap channel: dLTF equals the true start', ltfTiming(r, p) == 50 + info.ltfStart);
 fprintf('      AWGN, 200 trials per SNR (delay random 0..300):\n');
 for snr = [-5 0 5 10]
     nbad = 0;  errs = zeros(200,1);
     for t = 1:200
         dly = randi([0 300]);
-        r = tempChannel(tx, p, struct('delay', dly, 'snrDb', snr));
+        r = channel(tx, p, struct('delay', dly, 'snrDb', snr));
         errs(t) = ltfTiming(r, p) - (dly + info.ltfStart);
     end
     nbad = sum(errs ~= 0);
@@ -45,15 +45,15 @@ end
 fprintf('\n== Channel estimation (estimateChannel) ==\n');
 used = p.toBin([-26:-1, 1:26]);
 Htrue = fft(taps5(:), 64);
-r = tempChannel(tx, p, struct('delay', 20, 'taps', taps5));
+r = channel(tx, p, struct('delay', 20, 'taps', taps5));
 H = estimateChannel(r, 20 + info.ltfStart, p);
 check('noise-free: estimate equals the FFT of the channel taps', max(abs(H(used) - Htrue(used))) < 1e-10);
-H0 = estimateChannel(tempChannel(tx,p,struct('delay',20)), 20 + info.ltfStart, p);
+H0 = estimateChannel(channel(tx,p,struct('delay',20)), 20 + info.ltfStart, p);
 check('flat channel: estimate is 1 on all 52 used subcarriers', max(abs(H0(used) - 1)) < 1e-10 && all(H0(setdiff(1:64, used)) == 0));
 for snr = [5 10 20 30]
     mse = 0;  nvr = 0;  T = 100;
     for t = 1:T
-        r = tempChannel(tx, p, struct('delay', 20, 'taps', taps5, 'snrDb', snr));
+        r = channel(tx, p, struct('delay', 20, 'taps', taps5, 'snrDb', snr));
         [H, nv] = estimateChannel(r, 20 + info.ltfStart, p);
         mse = mse + mean(abs(H(used) - Htrue(used)).^2) / T;
         nvr = nvr + nv / T;
@@ -65,7 +65,7 @@ for snr = [5 10 20 30]
 end
 
 fprintf('\n== Equalizer and data recovery (recoverData) ==\n');
-dly = 20;  r = tempChannel(tx, p, struct('delay', dly, 'taps', taps5));
+dly = 20;  r = channel(tx, p, struct('delay', dly, 'taps', taps5));
 Ht = zeros(64,1);  Ht(used) = Htrue(used);
 [b, dg] = recoverData(r, info.fftStarts + dly, Ht, p);
 check('known channel: equalized points equal the transmitted points (error < 1e-9)', max(max(abs(dg.eq - info.dataSymbols))) < 1e-9);
@@ -85,7 +85,7 @@ fprintf('      (without pilot correction: %d bit errors)\n', sum(b2 ~= bits));
 check('1.2 rad phase offset: without pilots the data is badly wrong', sum(b2 ~= bits) > 100);
 
 fprintf('\n== CP timing (cpTiming) ==\n');
-r = tempChannel(tx, p, struct('delay', 37));
+r = channel(tx, p, struct('delay', 37));
 [dSym, sh, ci] = cpTiming(r, 37 + info.ltfStart, p);
 check('noise-free, flat channel: metric is centred on the CP start (|centre| < 0.2)', abs(ci.center) < 0.2);
 check('noise-free, flat channel: shift = -5 (middle of the CP, biased 3 samples late)', sh == -5);
@@ -96,7 +96,7 @@ check('metric peak is 1 without noise or multipath', abs(ci.peak - 1) < 1e-9);
 fprintf('      FFT window shift sweep, 5-tap channel (tau = 5), noise-free:\n');
 fprintf('      shift:'); shifts = -20:4;  evm = zeros(size(shifts));
 for k = 1:numel(shifts)
-    r = tempChannel(tx, p, struct('delay', 30, 'taps', taps5));
+    r = channel(tx, p, struct('delay', 30, 'taps', taps5));
     [~, o] = backEnd(r, p, struct('dLTF', 30 + info.ltfStart, 'shift', shifts(k)));
     evm(k) = sqrt(mean(abs(o.eq(:) - info.dataSymbols(:)).^2));
 end
@@ -111,7 +111,7 @@ fprintf('      Chosen shift for several delay spreads:\n');
 rng(11);
 for tau = [1 3 5 9 13]
     tp = (randn(tau,1) + 1j*randn(tau,1)) .* exp(-0.25*(0:tau-1).');  tp(1) = 1.5*max(abs(tp));   % strong first tap
-    r = tempChannel(tx, p, struct('delay', 30, 'taps', tp));
+    r = channel(tx, p, struct('delay', 30, 'taps', tp));
     [dS, sh2, ci2] = cpTiming(r, 30 + info.ltfStart, p);
     [~, o] = backEnd(r, p, struct('dLTF', 30 + info.ltfStart));    % uses cpTiming
     e = sqrt(mean(abs(o.eq(:) - info.dataSymbols(:)).^2));
@@ -123,7 +123,7 @@ fprintf('      cpTiming under AWGN (5-tap channel), 40 trials:\n');
 for snr = [0 5 10]
     shs = zeros(40,1);
     for t = 1:40
-        r = tempChannel(tx, p, struct('delay', 30, 'taps', taps5, 'snrDb', snr));
+        r = channel(tx, p, struct('delay', 30, 'taps', taps5, 'snrDb', snr));
         [~, shs(t)] = cpTiming(r, 30 + info.ltfStart, p);
     end
     fprintf('      SNR %2d dB: shift mean %.2f, std %.2f, min %d, max %d (valid -12...0)\n', snr, mean(shs), std(shs), min(shs), max(shs));
@@ -135,7 +135,7 @@ cases = {struct('delay',0), struct('delay',123,'taps',taps5), struct('delay',77,
          struct('delay',45,'taps',taps5,'snrDb',20,'cfoHz',300), struct('delay',45,'taps',taps5,'snrDb',20,'cfoHz',1000)};
 names = {'ideal channel', '5-tap channel, delay 123', '5-tap, 20 dB, delay 77', '5-tap, 20 dB, residual CFO 300 Hz', '5-tap, 20 dB, residual CFO 1 kHz'};
 for k = 1:numel(cases)
-    r = tempChannel(tx, p, cases{k});
+    r = channel(tx, p, cases{k});
     [b, o] = backEnd(r, p);
     ne = sum(b ~= bits);
     fprintf('      %-36s dLTF=%d shift=%d -> %d bit errors\n', names{k}, o.dLTF, o.shift, ne);

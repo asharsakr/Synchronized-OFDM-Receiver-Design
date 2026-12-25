@@ -8,7 +8,7 @@ bits = randi([0 1], 8*p.psduBytes, 1);
 [tx, info] = transmitter(bits, p);
 taps5 = [1, 0.6+0.2j, 0.4, -0.3j, 0.2];
 dly = 50;
-r = tempChannel(tx, p, struct('delay', dly, 'taps', taps5, 'snrDb', 15));
+r = channel(tx, p, struct('delay', dly, 'taps', taps5, 'snrDb', 15));
 
 % 1. LTF correlation metric
 [dLTF, li] = ltfTiming(r, p);
@@ -32,7 +32,7 @@ title(sprintf('CP timing metric, 5-tap channel: shift = %d', shift)); grid on;
 print(fullfile(outDir, 'plot2_cp_metric.png'), '-dpng');
 
 % 3. EVM against FFT window shift (noise-free, same channel)
-rc = tempChannel(tx, p, struct('delay', dly, 'taps', taps5));
+rc = channel(tx, p, struct('delay', dly, 'taps', taps5));
 shifts = -24:6;  evm = zeros(size(shifts));
 for k = 1:numel(shifts)
     [~, o] = backEnd(rc, p, struct('dLTF', dly + info.ltfStart, 'shift', shifts(k)));

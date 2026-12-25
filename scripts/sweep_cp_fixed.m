@@ -16,7 +16,7 @@ ctrF = zeros(numel(snrs), nTrials);  outF = zeros(1, numel(snrs));
 for s = 1:numel(snrs)
     for t = 1:nTrials
         dly = randi([0 300]);
-        sig{s,t} = tempChannel(tx, p, struct('delay', dly, 'taps', taps5, 'snrDb', snrs(s)));
+        sig{s,t} = channel(tx, p, struct('delay', dly, 'taps', taps5, 'snrDb', snrs(s)));
         dL(s,t) = dly + info.ltfStart;
         [~, sh, ci] = cpTiming(sig{s,t}, dL(s,t), p);
         ctrF(s,t) = ci.center;  outF(s) = outF(s) + (sh < -12 || sh > 0);

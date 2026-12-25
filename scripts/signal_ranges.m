@@ -15,7 +15,7 @@ fprintf('     at +/-100 kHz = %.4f rad; at 1 kHz = %.2e rad\n\n', 2*pi*100e3/p.f
 for k = 1:numel(cases)
     bits = randi([0 1], 8*p.psduBytes, 1);
     [tx, info] = transmitter(bits, p);
-    r = tempChannel(tx, p, cases{k});
+    r = channel(tx, p, cases{k});
     [~, o] = backEnd(r, p);
     dLTF = o.dLTF;  N = p.numSymbols;
 

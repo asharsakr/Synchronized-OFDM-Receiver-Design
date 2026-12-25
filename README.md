@@ -4,7 +4,7 @@
 params.m            shared settings (do not edit without telling your teammate)
 tx/                 transmitter and its stages
 rx/                 ltfTiming, cpTiming, estimateChannel, recoverData, backEnd, viterbiDecode, deinterleaveBits
-channel/tempChannel.m   TEMPORARY test channel; Student A's channel.m replaces it
+channel/channel.m   channel model: multipath, delay, CFO, AWGN
 fixed/              quantize.m, fixed-point NCO, LTF/CP timing, channel estimation, and data recovery
 tests/              transmitter, back-end, and fixed-point block tests
 scripts/            BER scripts/plots and fixed-point timing/backend sweeps

@@ -13,7 +13,7 @@ sig = cell(numel(snrs), nTrials);  truth = zeros(numel(snrs), nTrials);
 for s = 1:numel(snrs)
     for t = 1:nTrials
         dly = randi([0 300]);
-        r = tempChannel(tx, p, struct('delay', dly, 'snrDb', snrs(s)));
+        r = channel(tx, p, struct('delay', dly, 'snrDb', snrs(s)));
         sig{s,t} = r(1:800);  truth(s,t) = dly + info.ltfStart;
     end
 end
