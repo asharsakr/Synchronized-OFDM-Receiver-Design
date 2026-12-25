@@ -8,6 +8,7 @@ bits = randi([0 1], 8*p.psduBytes, 1);
 [tx, txInfo] = transmitter(bits, p);
 taps = [1, 0.6+0.2j, 0.4, -0.3j, 0.2];
 used = p.toBin([-26:-1, 1:26]);
+used = used(:);
 Htrue = fft(taps(:), p.Nfft);
 
 ideal = struct('inF',32,'fftF',32,'hF',32,'eqF',32,'llrF',24, ...
@@ -19,6 +20,13 @@ check('ideal fixed estimator matches the tap-response on used bins', ...
       max(abs(Hf(used) - Htrue(used))) < 1e-8);
 check('noise-free LTF difference gives zero noise estimate', nv == 0);
 check('ideal clean estimate has no overflows', hi.nOvf == 0);
+
+shift = -5;
+[Hshift, ~] = estimateChannelFixed(r, dLTF, p, shift, ideal);
+subcarriers = [-26:-1, 1:26];
+HshiftExpected = Htrue(used) .* exp(1j*2*pi*subcarriers(:)*shift/p.Nfft);
+check('shifted LTF estimate includes the expected subcarrier phase slope', ...
+      max(abs(Hshift(used) - HshiftExpected)) < 1e-8);
 
 [bf, di] = recoverDataFixed(r, txInfo.fftStarts + 20, Hf, p, struct(), ideal);
 check('ideal fixed equalizer returns the transmitted QPSK points', ...
