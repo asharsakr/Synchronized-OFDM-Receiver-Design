@@ -83,8 +83,9 @@ print(fullfile(outDir, 'ber_complete_5tap_float.png'), '-dpng', '-r180');
 
 load(fullfile(outDir, 'full_fixed_ber_flat.mat'), 'res');
 keep = res.snr(:) >= 3;
-snrFlat = res.snr(keep);  berFlat = res.berFloat(keep);
-berFlat(res.errorsFloat(keep) == 0) = res.ubFloat(keep);
+snrFlat = res.snr(keep);  berFlat = res.berFloat(keep);  ubFlat = res.ubFloat(keep);
+zeroErr = res.errorsFloat(keep) == 0;
+berFlat(zeroErr) = ubFlat(zeroErr);
 figure(7); clf;
 semilogy(snrFlat, berFlat, 'o-', 'LineWidth', 1.5); grid on;
 xlabel('SNR (dB)'); ylabel('BER (zero-error points show 95% upper bound)');
