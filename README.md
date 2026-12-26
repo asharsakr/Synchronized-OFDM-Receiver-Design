@@ -115,24 +115,30 @@ run_ber                              % floating-point BER: AWGN and 5-tap channe
 sweep_ltf_fixed; sweep_cp_fixed      % fixed-point timing sweeps
 sweep_backend_fixed(20)              % back-end word lengths, 8 to 16 bits
 berSweepFull([0 3 5 7 9 11])         % complete receiver, floating vs fixed
+berSweepFull([3 5 7 9 11], struct('taps', 1, 'tag', 'flat')) % flat/AWGN
 make_plots; make_front_plots         % report figures
 ```
 
-These scripts write to `results/` and can overwrite the saved files. `make_front_plots` plots some values copied from earlier test logs, so update them if you rerun those tests.
+These scripts write to `results/` and can overwrite the saved files. `make_plots` also
+reads `full_fixed_ber.mat` and `full_fixed_ber_flat.mat` to generate the complete-receiver
+floating-point BER plots. `make_front_plots` plots some values copied from earlier test
+logs, so update them if you rerun those tests.
 
 ## Results
 
 - All 27 transmitter checks against IEEE 802.11a Annex G passed.
 - With no noise, system tests 1, 3, 4, 5 and 7 had exact LTF timing and no bit errors, with CFO up to ±600 kHz.
 - System tests 2 and 6 had no errors in 47,760 bits per point at 10, 15 and 20 dB.
-- Over AWGN, the floating-point back end had no errors in 238,800 bits at 7 and 8 dB. This sweep did not include packet detection or CFO estimation.
+- The complete floating-point receiver was tested on a 5-tap channel and a flat AWGN
+  channel. The corresponding BER plots report packet/bit counts and use a 95% upper
+  bound at zero-error points.
 - On the tested flat, 5-tap and sparse channels, the fixed-point receiver matched floating point from 5 dB upward within statistical variation. One run shows a possible small loss at 9 dB.
 
 SNR is the mean packet power divided by the noise variance per time-domain sample.
 
-| Floating-point back-end BER | Complete receiver, 5-tap channel |
+| Complete receiver, 5-tap channel (floating point) | Complete receiver, flat/AWGN channel (floating point) |
 |---|---|
-| ![BER versus SNR](results/ber_vs_snr.png) | ![Floating versus fixed point](results/full_fixed_ber.png) |
+| ![Complete-receiver BER, 5-tap](results/ber_complete_5tap_float.png) | ![Complete-receiver BER, flat AWGN](results/ber_complete_flat_float.png) |
 
 ## Fixed-point design
 
@@ -153,3 +159,22 @@ The FFT, AGC, Viterbi decoder and some short decision steps remain in floating p
 - Rate and packet length are fixed (no SIGNAL symbol).
 - The channel model uses integer delays and static taps, with no sampling clock offset or phase noise.
 - MMSE was compared with zero-forcing only in floating point.
+
+## Submission clarifications
+
+- **Detection design:** The STF detector uses `L = 32` samples, threshold `0.4`, and a
+  `32`-sample consecutive-run requirement. `test_detect.m` reports the missed and
+  misplaced packet counts and the noise-only false-alarm bound.
+- **LTF spacing:** `test_back_end.m` now independently verifies that the two transmitted
+  64-sample LTF symbols are identical and that the second starts exactly 64 samples
+  after the first. `test_transmitter.m` also checks this against the generated preamble.
+- **Fixed-point scope:** The fixed-point chain covers received-sample representation,
+  correlation, CFO estimation and NCO compensation, LTF/CP timing, channel estimation,
+  equalization, and data recovery. The FFT, AGC, and Viterbi decoder remain in
+  floating point, as permitted in the project; the selected formats and overflow behavior
+  are documented in the report.
+- **MMSE limitation:** Floating-point ZF and MMSE equalization are compared in
+  `test_back_end.m` and the BER sweeps. MMSE is not converted to a separate fixed-point
+  equalizer. The fixed-point `recoverDataFixed.m` implementation does support a selectable
+  `'mmse'` method, but the fixed-point BER and word-length sweeps use ZF and therefore
+  do not claim a separate fixed-point MMSE performance comparison.

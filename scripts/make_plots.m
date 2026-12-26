@@ -42,7 +42,7 @@ figure(3); clf;
 semilogy(shifts, max(evm, 1e-16), 'o-'); hold on;
 yl = ylim;  plot([-12 -12], yl, 'g--', [0 0], yl, 'g--');
 xlabel('FFT window shift relative to the ideal start (samples)'); ylabel('EVM (rms error of equalized points)');
-title('Valid FFT window positions, 5-tap channel (green: theory, CP minus delay spread)'); grid on;
+title('FFT window validity for a 5-tap channel'); grid on;
 print(fullfile(outDir, 'plot3_evm_vs_shift.png'), '-dpng');
 
 % 4. Constellation before and after equalization
@@ -71,5 +71,25 @@ legend('true channel', 'LTF estimate at 15 dB'); grid on;
 title('Channel estimate magnitude');
 print(fullfile(outDir, 'plot5_channel_estimate.png'), '-dpng');
 
-fprintf('Saved 5 plots in %s\n', outDir);
+% 6-7. Complete-receiver floating-point BER from the saved paired sweeps.
+load(fullfile(outDir, 'full_fixed_ber.mat'), 'res');
+snr5 = res.snr(:);  ber5 = res.berFloat(:);
+ber5(res.errorsFloat(:) == 0) = res.ubFloat(res.errorsFloat(:) == 0);
+figure(6); clf;
+semilogy(snr5, ber5, 'o-', 'LineWidth', 1.5); grid on;
+xlabel('SNR (dB)'); ylabel('BER (zero-error points show 95% upper bound)');
+title('Complete receiver, 5-tap channel (floating point)');
+print(fullfile(outDir, 'ber_complete_5tap_float.png'), '-dpng', '-r180');
+
+load(fullfile(outDir, 'full_fixed_ber_flat.mat'), 'res');
+keep = res.snr(:) >= 3;
+snrFlat = res.snr(keep);  berFlat = res.berFloat(keep);
+berFlat(res.errorsFloat(keep) == 0) = res.ubFloat(keep);
+figure(7); clf;
+semilogy(snrFlat, berFlat, 'o-', 'LineWidth', 1.5); grid on;
+xlabel('SNR (dB)'); ylabel('BER (zero-error points show 95% upper bound)');
+title('Complete receiver, flat/AWGN channel (floating point)');
+print(fullfile(outDir, 'ber_complete_flat_float.png'), '-dpng', '-r180');
+
+fprintf('Saved receiver plots in %s\n', outDir);
 fprintf('bit errors in this run: %d\n', sum(b ~= bits));

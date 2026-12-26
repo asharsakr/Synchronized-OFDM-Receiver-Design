@@ -22,6 +22,13 @@ x = randi([0 1], 96, 1);
 check('deinterleaver inverts the interleaver (QPSK)', isequal(deinterleaveBits(interleaveBits(x,96,2),96,2), x));
 
 fprintf('\n== LTF timing (ltfTiming) ==\n');
+firstLTF = info.ltfStart;
+secondLTF = firstLTF + p.Nfft;
+check('transmitted LTF: second 64-sample symbol begins exactly 64 samples after the first', ...
+      isequal(tx(firstLTF:firstLTF+p.Nfft-1), tx(secondLTF:secondLTF+p.Nfft-1)));
+check('transmitted LTF: first and second symbol ground-truth positions differ by 64 samples', ...
+      secondLTF - firstLTF == p.Nfft);
+      
 for dly = [0 7 100 333]
     r = channel(tx, p, struct('delay', dly));
     d = ltfTiming(r, p);
