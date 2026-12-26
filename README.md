@@ -2,15 +2,7 @@
 
 A synchronized OFDM receiver based on the IEEE 802.11a physical layer, written in MATLAB, in both floating-point and fixed-point versions.
 
-**Course:** CIE 478 Advanced Wireless Communication Systems, Zewail City of Science and Technology, Fall 2026
 
-**Team:**
-
-| Name | ID |
-|---|---|
-| Malak Osama | 202200444 |
-| Ashar Salama | 202200199 |
-| Aya Gaber | 202200288 |
 
 ## Features
 
